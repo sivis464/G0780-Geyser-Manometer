@@ -324,7 +324,10 @@ elements.heatUp.addEventListener("click", () => setHeat(state.heat + 10));
 elements.heatDown.addEventListener("click", () => setHeat(state.heat - 10));
 elements.valveControl.addEventListener("click", () => {
     setValve(!state.valveOpen);
-    if (state.running) playTone(state.valveOpen ? 390 : 260);
+    if (state.running) {
+        recordEvent(`Release valve ${state.valveOpen ? "opened" : "closed"}.`);
+        playTone(state.valveOpen ? 390 : 260);
+    }
 });
 elements.startButton.addEventListener("click", startMission);
 elements.pauseButton.addEventListener("click", togglePause);
