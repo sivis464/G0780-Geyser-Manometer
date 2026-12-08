@@ -177,6 +177,17 @@ h2 { font-size: 20px; }
     background: var(--panel-2);
 }
 .difficulty-setting select:disabled { opacity: 0.65; }
+.quick-guide {
+    padding: 11px 12px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(7, 15, 27, 0.46);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.quick-guide summary { color: #d7e5ef; cursor: pointer; font-weight: 800; }
+.quick-guide p { margin: 8px 0 0; }
 .mini-track, .progress-track {
     height: 4px;
     border-radius: 99px;
