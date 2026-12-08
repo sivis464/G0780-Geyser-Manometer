@@ -87,7 +87,7 @@ function setStatus(status, label) {
 
 function recordEvent(message) {
     const entry = document.createElement("li");
-    entry.textContent = message;
+    entry.textContent = `${formatTime(state.elapsed)} - ${message}`;
     elements.eventLog.prepend(entry);
     while (elements.eventLog.children.length > 5) {
         elements.eventLog.lastElementChild.remove();
