@@ -167,6 +167,16 @@ h2 { font-size: 20px; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat-card { padding: 12px; }
 .stat-card strong { display: block; margin: 5px 0 9px; font-size: 17px; }
+.difficulty-setting { display: grid; gap: 8px; color: var(--muted); font-size: 12px; }
+.difficulty-setting select {
+    width: 100%;
+    padding: 9px 10px;
+    color: #edf6ff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel-2);
+}
+.difficulty-setting select:disabled { opacity: 0.65; }
 .mini-track, .progress-track {
     height: 4px;
     border-radius: 99px;

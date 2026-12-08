@@ -14,6 +14,7 @@ const state = {
     totalSamples: 0,
     emergencyTime: 0,
     soundEnabled: window.localStorage.getItem("geyser-sound") !== "off",
+    difficulty: "standard",
     audioContext: null,
 };
 
@@ -46,6 +47,7 @@ const elements = {
     startText: document.querySelector("#startText"),
     startIcon: document.querySelector("#startIcon"),
     soundToggle: document.querySelector("#soundToggle"),
+    difficultySelect: document.querySelector("#difficultySelect"),
     resultModal: document.querySelector("#resultModal"),
     resultIcon: document.querySelector("#resultIcon"),
     resultTitle: document.querySelector("#resultTitle"),
@@ -165,7 +167,8 @@ function step(dt) {
     const cooling = (0.08 + (state.valveOpen ? 0.22 : 0)) * dt;
     state.temperature = Math.max(20, Math.min(95, state.temperature + heating - cooling));
 
-    const demandPulse = Math.sin(state.elapsed * 0.28) * 0.12;
+    const demandAmplitude = { training: 0.06, standard: 0.12, surge: 0.2 }[state.difficulty];
+    const demandPulse = Math.sin(state.elapsed * 0.28) * demandAmplitude;
     const supplyEffect = (100 - state.waterLevel) * 0.002;
     const thermalPressure = 1 + (state.temperature - 35) * 0.055;
     const valveRelease = state.valveOpen ? 0.62 : 0;
@@ -220,6 +223,7 @@ function startMission() {
     elements.startIcon.textContent = "●";
     elements.startButton.disabled = true;
     elements.pauseButton.disabled = false;
+    elements.difficultySelect.disabled = true;
     elements.pauseButton.textContent = "Pause";
     elements.resultModal.hidden = true;
     updateInterface();
@@ -234,6 +238,7 @@ function finishMission(success, message) {
     elements.startButton.classList.remove("running");
     elements.startButton.disabled = false;
     elements.pauseButton.disabled = true;
+    elements.difficultySelect.disabled = false;
     elements.pauseButton.textContent = "Pause";
     elements.startText.textContent = "Start Mission";
     elements.startIcon.textContent = "▶";
@@ -274,6 +279,9 @@ elements.soundToggle.addEventListener("click", () => {
     window.localStorage.setItem("geyser-sound", state.soundEnabled ? "on" : "off");
     elements.soundToggle.style.color = state.soundEnabled ? "var(--cyan)" : "var(--muted)";
     elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
+});
+elements.difficultySelect.addEventListener("change", (event) => {
+    state.difficulty = event.target.value;
 });
 
 document.addEventListener("keydown", (event) => {
