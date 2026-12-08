@@ -14,6 +14,7 @@ const state = {
     totalSamples: 0,
     emergencyTime: 0,
     soundEnabled: window.localStorage.getItem("geyser-sound") !== "off",
+    bestScore: Number(window.localStorage.getItem("geyser-best-score")) || 0,
     difficulty: "standard",
     audioContext: null,
 };
@@ -31,6 +32,7 @@ const elements = {
     levelFill: document.querySelector("#levelFill"),
     missionProgress: document.querySelector("#missionProgress"),
     stabilityValue: document.querySelector("#stabilityValue"),
+    bestScoreValue: document.querySelector("#bestScoreValue"),
     heater: document.querySelector("#heater"),
     heaterValue: document.querySelector("#heaterValue"),
     heatPercent: document.querySelector("#heatPercent"),
@@ -131,6 +133,7 @@ function updateInterface() {
             ? "linear-gradient(180deg, #ffae5c, #c85c4c)"
             : "linear-gradient(180deg, rgba(69,217,206,.9), rgba(47,132,178,.95))";
     elements.stabilityValue.textContent = `${safeStability}%`;
+    elements.bestScoreValue.textContent = String(state.bestScore);
     elements.missionProgress.style.width = `${Math.max(0, Math.min(100, ((60 - state.remaining) / 60) * 100))}%`;
 
     const pressureSafe = state.pressure >= 1.8 && state.pressure <= 2.6;
@@ -247,6 +250,8 @@ function finishMission(success, message) {
     const stability = getStability();
     const profileMultiplier = { training: 0.8, standard: 1, surge: 1.25 }[state.difficulty];
     const score = Math.round((stability * 10 + (success ? 350 : 0)) * profileMultiplier);
+    state.bestScore = Math.max(state.bestScore, score);
+    window.localStorage.setItem("geyser-best-score", String(state.bestScore));
     elements.resultIcon.textContent = success ? "✓" : "!";
     elements.resultIcon.classList.toggle("fail", !success);
     elements.resultTitle.textContent = success ? "System Stable" : "Mission Failed";

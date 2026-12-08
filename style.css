@@ -207,6 +207,7 @@ h2 { font-size: 20px; }
 .progress-track { height: 6px; margin: 12px 0 10px; }
 .progress-fill { width: 0; background: var(--cyan); }
 .mission-meta strong { color: var(--cyan); font-size: 12px; }
+.personal-best { margin-top: 8px; }
 
 .machine-stage {
     display: grid;
