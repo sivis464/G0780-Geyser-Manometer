@@ -116,6 +116,7 @@ function updateInterface() {
     elements.pressureValue.textContent = `${state.pressure.toFixed(2)} bar`;
     elements.pressureFill.style.width = `${pressurePercent}%`;
     elements.pressureGauge.setAttribute("aria-valuenow", state.pressure.toFixed(2));
+    elements.pressureGauge.setAttribute("aria-valuetext", `${state.pressure.toFixed(2)} bar`);
     elements.temperatureValue.textContent = `${Math.round(state.temperature)}°C`;
     elements.temperatureFill.style.width = `${Math.max(0, Math.min(100, ((state.temperature - 20) / 70) * 100))}%`;
     elements.levelValue.textContent = `${Math.round(state.waterLevel)}%`;
