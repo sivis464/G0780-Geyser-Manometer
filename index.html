@@ -21,7 +21,7 @@
                 </div>
             </div>
             <div class="mission-clock" aria-label="Mission timer">
-                <span id="phaseLabel">READY</span>
+                <span id="phaseLabel" role="status" aria-live="polite" aria-atomic="true">READY</span>
                 <strong id="timer">01:00</strong>
             </div>
         </header>
@@ -30,7 +30,7 @@
             <aside class="side-panel">
                 <div class="panel-heading">
                     <p class="eyebrow">System Status</p>
-                    <span id="statusBadge" class="status-badge status-ready">Standby</span>
+                    <span id="statusBadge" class="status-badge status-ready" role="status" aria-live="polite" aria-atomic="true">Standby</span>
                 </div>
 
                 <div class="gauge-card pressure-card">
