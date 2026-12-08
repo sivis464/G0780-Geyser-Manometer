@@ -65,6 +65,7 @@ const elements = {
     finalScore: document.querySelector("#finalScore"),
     finalProfile: document.querySelector("#finalProfile"),
     restartButton: document.querySelector("#restartButton"),
+    dismissButton: document.querySelector("#dismissButton"),
 };
 
 function formatTime(seconds) {
@@ -319,6 +320,11 @@ function togglePause() {
     updateInterface();
 }
 
+function closeResultReport() {
+    elements.resultModal.hidden = true;
+    elements.startButton.focus();
+}
+
 elements.heatRange.addEventListener("input", (event) => setHeat(event.target.value));
 elements.heatRange.addEventListener("change", () => {
     if (state.running) recordEvent(`Heater adjusted to ${state.heat}%.`);
@@ -335,6 +341,7 @@ elements.valveControl.addEventListener("click", () => {
 elements.startButton.addEventListener("click", startMission);
 elements.pauseButton.addEventListener("click", togglePause);
 elements.restartButton.addEventListener("click", startMission);
+elements.dismissButton.addEventListener("click", closeResultReport);
 elements.soundToggle.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
     window.localStorage.setItem("geyser-sound", state.soundEnabled ? "on" : "off");
@@ -347,6 +354,10 @@ elements.difficultySelect.addEventListener("change", (event) => {
 
 document.addEventListener("keydown", (event) => {
     if (event.repeat) return;
+    if (event.key === "Escape" && !elements.resultModal.hidden) {
+        closeResultReport();
+        return;
+    }
     if (event.target instanceof HTMLElement
         && event.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
     if (event.key.toLowerCase() === "p" && state.running) togglePause();
