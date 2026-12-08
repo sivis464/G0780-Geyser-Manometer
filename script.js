@@ -320,6 +320,9 @@ function togglePause() {
 }
 
 elements.heatRange.addEventListener("input", (event) => setHeat(event.target.value));
+elements.heatRange.addEventListener("change", () => {
+    if (state.running) recordEvent(`Heater adjusted to ${state.heat}%.`);
+});
 elements.heatUp.addEventListener("click", () => setHeat(state.heat + 10));
 elements.heatDown.addEventListener("click", () => setHeat(state.heat - 10));
 elements.valveControl.addEventListener("click", () => {
