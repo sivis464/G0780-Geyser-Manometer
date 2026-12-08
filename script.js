@@ -54,6 +54,7 @@ const elements = {
     resultIcon: document.querySelector("#resultIcon"),
     resultTitle: document.querySelector("#resultTitle"),
     resultMessage: document.querySelector("#resultMessage"),
+    recordMessage: document.querySelector("#recordMessage"),
     finalStability: document.querySelector("#finalStability"),
     finalScore: document.querySelector("#finalScore"),
     finalProfile: document.querySelector("#finalProfile"),
@@ -250,12 +251,14 @@ function finishMission(success, message) {
     const stability = getStability();
     const profileMultiplier = { training: 0.8, standard: 1, surge: 1.25 }[state.difficulty];
     const score = Math.round((stability * 10 + (success ? 350 : 0)) * profileMultiplier);
+    const newRecord = score > state.bestScore;
     state.bestScore = Math.max(state.bestScore, score);
     window.localStorage.setItem("geyser-best-score", String(state.bestScore));
     elements.resultIcon.textContent = success ? "✓" : "!";
     elements.resultIcon.classList.toggle("fail", !success);
     elements.resultTitle.textContent = success ? "System Stable" : "Mission Failed";
     elements.resultMessage.textContent = message;
+    elements.recordMessage.hidden = !newRecord;
     elements.finalStability.textContent = `${stability}%`;
     elements.finalScore.textContent = String(score).padStart(3, "0");
     elements.finalProfile.textContent = state.difficulty[0].toUpperCase() + state.difficulty.slice(1);

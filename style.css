@@ -544,6 +544,7 @@ input[type="range"]::-moz-range-thumb {
     font-weight: 900;
 }
 .result-icon.fail { color: #fff; background: var(--red); }
+.record-message { color: var(--orange) !important; font-weight: 900; }
 .result-stats {
     display: grid; grid-template-columns: repeat(3, 1fr);
     margin: 18px 0;
