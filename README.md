@@ -12,6 +12,8 @@ python -m http.server 8080
 
 Then visit `http://localhost:8080`.
 
+The `main` branch is deployed to [GitHub Pages](https://sivis464.github.io/G0780-Geyser-Manometer/) by the `Deploy Geyser Manometer` GitHub Actions workflow.
+
 ## Mission objective
 
 Start a mission, build pressure with the heater, and release excess pressure with the valve. Keep the pressure in the safe band for at least 65% of the run. Pressure at or above 3.75 bar for three seconds triggers an emergency shutdown.
