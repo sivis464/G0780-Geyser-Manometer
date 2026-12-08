@@ -284,6 +284,7 @@ function startMission() {
 
 function finishMission(success, message) {
     if (!state.running) return;
+    recordEvent(success ? "Mission complete." : "Mission shutdown.");
     state.running = false;
     state.paused = false;
     elements.phaseLabel.textContent = success ? "COMPLETE" : "SHUTDOWN";
