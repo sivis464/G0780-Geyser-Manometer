@@ -33,6 +33,7 @@ const elements = {
     levelValue: document.querySelector("#levelValue"),
     levelFill: document.querySelector("#levelFill"),
     missionProgress: document.querySelector("#missionProgress"),
+    coachTip: document.querySelector("#coachTip"),
     stabilityValue: document.querySelector("#stabilityValue"),
     bestScoreValue: document.querySelector("#bestScoreValue"),
     heater: document.querySelector("#heater"),
@@ -143,6 +144,15 @@ function updateInterface() {
     elements.missionProgress.style.width = `${Math.max(0, Math.min(100, ((60 - state.remaining) / 60) * 100))}%`;
 
     const pressureSafe = state.pressure >= 1.8 && state.pressure <= 2.6;
+    elements.coachTip.textContent = !state.running
+        ? "Start the mission and follow the pressure gauge."
+        : state.paused
+            ? "Mission paused. Resume when you are ready."
+            : pressureSafe
+                ? "Pressure is safe. Make small adjustments to hold steady."
+                : state.pressure < 1.8
+                    ? "Pressure is low. Increase heater output gradually."
+                    : "Pressure is high. Reduce heater output or open the release valve.";
     if (state.running && state.paused) {
         setStatus("status-ready", "Paused");
         elements.warningLight.className = "warning-light";

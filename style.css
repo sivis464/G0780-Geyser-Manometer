@@ -218,6 +218,7 @@ h2 { font-size: 20px; }
 
 .mission-card { margin-top: auto; padding: 15px; }
 .mission-card > strong { display: block; min-height: 40px; font-size: 13px; line-height: 1.5; }
+.coach-tip { min-height: 34px; margin: 8px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .progress-track { height: 6px; margin: 12px 0 10px; }
 .progress-fill { width: 0; background: var(--cyan); }
 .mission-meta strong { color: var(--cyan); font-size: 12px; }
