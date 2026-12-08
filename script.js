@@ -13,7 +13,7 @@ const state = {
     safeSamples: 0,
     totalSamples: 0,
     emergencyTime: 0,
-    soundEnabled: true,
+    soundEnabled: window.localStorage.getItem("geyser-sound") !== "off",
     audioContext: null,
 };
 
@@ -271,6 +271,7 @@ elements.pauseButton.addEventListener("click", togglePause);
 elements.restartButton.addEventListener("click", startMission);
 elements.soundToggle.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
+    window.localStorage.setItem("geyser-sound", state.soundEnabled ? "on" : "off");
     elements.soundToggle.style.color = state.soundEnabled ? "var(--cyan)" : "var(--muted)";
     elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
 });
@@ -290,5 +291,7 @@ document.addEventListener("keydown", (event) => {
 
 setHeat(0);
 setValve(false);
+elements.soundToggle.style.color = state.soundEnabled ? "var(--cyan)" : "var(--muted)";
+elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
 updateInterface();
 window.setInterval(() => step(0.25), 250);
