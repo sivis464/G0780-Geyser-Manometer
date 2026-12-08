@@ -318,4 +318,15 @@ setValve(false);
 elements.soundToggle.style.color = state.soundEnabled ? "var(--cyan)" : "var(--muted)";
 elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
 updateInterface();
-window.setInterval(() => step(0.25), 250);
+let lastFrame = window.performance.now();
+let elapsedFrameTime = 0;
+function runFrame(now) {
+    elapsedFrameTime += Math.min((now - lastFrame) / 1000, 1);
+    lastFrame = now;
+    while (elapsedFrameTime >= 0.25) {
+        step(0.25);
+        elapsedFrameTime -= 0.25;
+    }
+    window.requestAnimationFrame(runFrame);
+}
+window.requestAnimationFrame(runFrame);
