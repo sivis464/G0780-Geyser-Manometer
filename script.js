@@ -256,6 +256,8 @@ elements.soundToggle.addEventListener("click", () => {
 
 document.addEventListener("keydown", (event) => {
     if (event.repeat) return;
+    if (event.target instanceof HTMLElement
+        && event.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
     if (event.key === "ArrowUp") setHeat(state.heat + 10);
     if (event.key === "ArrowDown") setHeat(state.heat - 10);
     if (event.key === " " || event.key.toLowerCase() === "v") {
