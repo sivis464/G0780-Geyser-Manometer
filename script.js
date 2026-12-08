@@ -12,6 +12,7 @@ const state = {
     elapsed: 0,
     safeSamples: 0,
     totalSamples: 0,
+    pressureHistory: [],
     emergencyTime: 0,
     soundEnabled: window.localStorage.getItem("geyser-sound") !== "off",
     bestScore: Number(window.localStorage.getItem("geyser-best-score")) || 0,
@@ -34,6 +35,7 @@ const elements = {
     levelFill: document.querySelector("#levelFill"),
     missionProgress: document.querySelector("#missionProgress"),
     coachTip: document.querySelector("#coachTip"),
+    pressureTrend: document.querySelector("#pressureTrend"),
     stabilityValue: document.querySelector("#stabilityValue"),
     bestScoreValue: document.querySelector("#bestScoreValue"),
     heater: document.querySelector("#heater"),
@@ -153,6 +155,19 @@ function updateInterface() {
                 : state.pressure < 1.8
                     ? "Pressure is low. Increase heater output gradually."
                     : "Pressure is high. Reduce heater output or open the release valve.";
+    state.pressureHistory.push(state.pressure);
+    if (state.pressureHistory.length > 24) state.pressureHistory.shift();
+    elements.pressureTrend.replaceChildren(...state.pressureHistory.map((pressure) => {
+        const bar = document.createElement("span");
+        bar.style.height = `${Math.max(4, (pressure / 4) * 100)}%`;
+        bar.className = pressure >= 1.8 && pressure <= 2.6 ? "trend-safe" : "trend-unsafe";
+        bar.setAttribute("aria-hidden", "true");
+        return bar;
+    }));
+    elements.pressureTrend.setAttribute(
+        "aria-label",
+        `Recent pressure readings, current ${state.pressure.toFixed(2)} bar`,
+    );
     if (state.running && state.paused) {
         setStatus("status-ready", "Paused");
         elements.warningLight.className = "warning-light";
@@ -233,6 +248,7 @@ function startMission() {
     state.elapsed = 0;
     state.safeSamples = 0;
     state.totalSamples = 0;
+    state.pressureHistory = [];
     state.emergencyTime = 0;
 
     setHeat(0);
