@@ -1,1 +1,169 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07111f">
+    <title>Geyser Manometer - Pressure Control Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game-shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <span></span>
+                </span>
+                <div>
+                    <p class="eyebrow">Training Simulator</p>
+                    <h1>Geyser Manometer</h1>
+                </div>
+            </div>
+            <div class="mission-clock" aria-label="Mission timer">
+                <span id="phaseLabel">READY</span>
+                <strong id="timer">01:00</strong>
+            </div>
+        </header>
+
+        <section class="game-grid" aria-label="Geyser pressure control game">
+            <aside class="side-panel">
+                <div class="panel-heading">
+                    <p class="eyebrow">System Status</p>
+                    <span id="statusBadge" class="status-badge status-ready">Standby</span>
+                </div>
+
+                <div class="gauge-card pressure-card">
+                    <div class="gauge-heading">
+                        <span>Pressure</span>
+                        <strong id="pressureValue">1.00 bar</strong>
+                    </div>
+                    <div class="horizontal-gauge" role="meter" aria-label="System pressure" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+                        <div id="pressureFill" class="gauge-fill"></div>
+                        <div class="safe-zone"></div>
+                    </div>
+                    <div class="gauge-scale"><span>0</span><span>Safe 1.8-2.6</span><span>4 bar</span></div>
+                </div>
+
+                <div class="stat-grid">
+                    <article class="stat-card">
+                        <span>Water</span>
+                        <strong id="temperatureValue">35°C</strong>
+                        <div class="mini-track"><div id="temperatureFill" class="mini-fill"></div></div>
+                    </article>
+                    <article class="stat-card">
+                        <span>Supply</span>
+                        <strong id="levelValue">100%</strong>
+                        <div class="mini-track"><div id="levelFill" class="mini-fill supply"></div></div>
+                    </article>
+                </div>
+
+                <div class="mission-card">
+                    <p class="eyebrow">Mission</p>
+                    <strong id="missionText">Keep pressure safe for 60 seconds.</strong>
+                    <div class="progress-track"><div id="missionProgress" class="progress-fill"></div></div>
+                    <div class="mission-meta">
+                        <span>Stability</span>
+                        <strong id="stabilityValue">0%</strong>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="machine-stage">
+                <div class="stage-header">
+                    <div>
+                        <p class="eyebrow">Main Control</p>
+                        <h2>Boiler Bay 01</h2>
+                    </div>
+                    <button id="soundToggle" class="icon-button" type="button" aria-label="Toggle sound" title="Toggle sound">♪</button>
+                </div>
+
+                <div class="machine-wrap">
+                    <div class="pipe pipe-left"><span></span></div>
+                    <div class="pipe pipe-right"><span></span></div>
+
+                    <div class="geyser">
+                        <div class="geyser-top">
+                            <div class="warning-light" id="warningLight"></div>
+                            <span>GM-780</span>
+                        </div>
+                        <div class="window">
+                            <div id="waterLevel" class="water"></div>
+                            <div class="bubbles" aria-hidden="true">
+                                <i></i><i></i><i></i><i></i>
+                            </div>
+                        </div>
+                        <div class="heater" id="heater">
+                            <span>HEATER</span>
+                            <strong id="heaterValue">0%</strong>
+                        </div>
+                        <div class="geyser-base"></div>
+                    </div>
+
+                    <div class="manometer" aria-label="Analog pressure gauge">
+                        <div class="dial">
+                            <div class="ticks" aria-hidden="true">
+                                <i style="--a:-120deg"></i><i style="--a:-84deg"></i><i style="--a:-48deg"></i>
+                                <i style="--a:-12deg"></i><i style="--a:24deg"></i><i style="--a:60deg"></i>
+                                <i style="--a:96deg"></i><i style="--a:132deg"></i>
+                            </div>
+                            <span class="dial-number n0">0</span>
+                            <span class="dial-number n1">1</span>
+                            <span class="dial-number n2">2</span>
+                            <span class="dial-number n3">3</span>
+                            <span class="dial-number n4">4</span>
+                            <div id="needle" class="needle"></div>
+                            <div class="needle-pin"></div>
+                            <span class="dial-unit">bar</span>
+                        </div>
+                        <div class="dial-label">Pressure</div>
+                    </div>
+
+                    <div class="valve-unit">
+                        <span class="valve-label">Release Valve</span>
+                        <button id="valveControl" class="valve" type="button" aria-label="Toggle release valve" aria-pressed="false">
+                            <span class="valve-wheel"></span>
+                            <span class="valve-handle"></span>
+                        </button>
+                        <strong id="valveValue">CLOSED</strong>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-block">
+                        <div class="control-copy">
+                            <span>Heater Output</span>
+                            <strong id="heatPercent">0%</strong>
+                        </div>
+                        <div class="stepper">
+                            <button id="heatDown" type="button" aria-label="Decrease heater output">−</button>
+                            <input id="heatRange" type="range" min="0" max="100" value="0" aria-label="Heater output">
+                            <button id="heatUp" type="button" aria-label="Increase heater output">+</button>
+                        </div>
+                    </div>
+                    <button id="startButton" class="start-button" type="button">
+                        <span id="startIcon">▶</span>
+                        <span id="startText">Start Mission</span>
+                    </button>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <div id="resultModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+        <div class="modal-card">
+            <p class="eyebrow">Mission Report</p>
+            <div id="resultIcon" class="result-icon">✓</div>
+            <h2 id="resultTitle">System Stable</h2>
+            <p id="resultMessage"></p>
+            <div class="result-stats">
+                <div><span>Stability</span><strong id="finalStability">0%</strong></div>
+                <div><span>Score</span><strong id="finalScore">000</strong></div>
+            </div>
+            <button id="restartButton" class="start-button" type="button">Run Again</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
