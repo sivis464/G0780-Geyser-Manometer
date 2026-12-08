@@ -2,6 +2,7 @@
 
 const state = {
     running: false,
+    paused: false,
     valveOpen: false,
     heat: 0,
     temperature: 35,
@@ -41,6 +42,7 @@ const elements = {
     needle: document.querySelector("#needle"),
     waterLevel: document.querySelector("#waterLevel"),
     startButton: document.querySelector("#startButton"),
+    pauseButton: document.querySelector("#pauseButton"),
     startText: document.querySelector("#startText"),
     startIcon: document.querySelector("#startIcon"),
     soundToggle: document.querySelector("#soundToggle"),
@@ -128,7 +130,10 @@ function updateInterface() {
     elements.missionProgress.style.width = `${Math.max(0, Math.min(100, ((60 - state.remaining) / 60) * 100))}%`;
 
     const pressureSafe = state.pressure >= 1.8 && state.pressure <= 2.6;
-    if (state.running && pressureSafe) {
+    if (state.running && state.paused) {
+        setStatus("status-ready", "Paused");
+        elements.warningLight.className = "warning-light";
+    } else if (state.running && pressureSafe) {
         setStatus("status-safe", "Stable");
         elements.warningLight.className = "warning-light safe";
     } else if (state.running) {
@@ -149,7 +154,7 @@ function updateInterface() {
 }
 
 function step(dt) {
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
 
     state.elapsed += dt;
     state.remaining = Math.max(0, 60 - state.elapsed);
@@ -194,6 +199,7 @@ function step(dt) {
 
 function startMission() {
     state.running = true;
+    state.paused = false;
     state.valveOpen = false;
     state.heat = 0;
     state.temperature = 35;
@@ -212,6 +218,8 @@ function startMission() {
     elements.startText.textContent = "Mission Running";
     elements.startIcon.textContent = "●";
     elements.startButton.disabled = true;
+    elements.pauseButton.disabled = false;
+    elements.pauseButton.textContent = "Pause";
     elements.resultModal.hidden = true;
     updateInterface();
     playTone(520, 0.12);
@@ -220,9 +228,12 @@ function startMission() {
 function finishMission(success, message) {
     if (!state.running) return;
     state.running = false;
+    state.paused = false;
     elements.phaseLabel.textContent = success ? "COMPLETE" : "SHUTDOWN";
     elements.startButton.classList.remove("running");
     elements.startButton.disabled = false;
+    elements.pauseButton.disabled = true;
+    elements.pauseButton.textContent = "Pause";
     elements.startText.textContent = "Start Mission";
     elements.startIcon.textContent = "▶";
 
@@ -239,6 +250,14 @@ function finishMission(success, message) {
     playTone(success ? 660 : 180, success ? 0.24 : 0.35);
 }
 
+function togglePause() {
+    if (!state.running) return;
+    state.paused = !state.paused;
+    elements.pauseButton.textContent = state.paused ? "Resume" : "Pause";
+    elements.phaseLabel.textContent = state.paused ? "PAUSED" : "IN PROGRESS";
+    updateInterface();
+}
+
 elements.heatRange.addEventListener("input", (event) => setHeat(event.target.value));
 elements.heatUp.addEventListener("click", () => setHeat(state.heat + 10));
 elements.heatDown.addEventListener("click", () => setHeat(state.heat - 10));
@@ -247,6 +266,7 @@ elements.valveControl.addEventListener("click", () => {
     if (state.running) playTone(state.valveOpen ? 390 : 260);
 });
 elements.startButton.addEventListener("click", startMission);
+elements.pauseButton.addEventListener("click", togglePause);
 elements.restartButton.addEventListener("click", startMission);
 elements.soundToggle.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
