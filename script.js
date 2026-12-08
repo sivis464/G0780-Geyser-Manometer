@@ -36,6 +36,7 @@ const elements = {
     missionProgress: document.querySelector("#missionProgress"),
     coachTip: document.querySelector("#coachTip"),
     pressureTrend: document.querySelector("#pressureTrend"),
+    eventLog: document.querySelector("#eventLog"),
     stabilityValue: document.querySelector("#stabilityValue"),
     bestScoreValue: document.querySelector("#bestScoreValue"),
     heater: document.querySelector("#heater"),
@@ -78,8 +79,19 @@ function getStability() {
 }
 
 function setStatus(status, label) {
+    const changed = elements.statusBadge.textContent !== label;
     elements.statusBadge.className = `status-badge ${status}`;
     elements.statusBadge.textContent = label;
+    if (changed && state.running) recordEvent(`System status: ${label}.`);
+}
+
+function recordEvent(message) {
+    const entry = document.createElement("li");
+    entry.textContent = message;
+    elements.eventLog.prepend(entry);
+    while (elements.eventLog.children.length > 5) {
+        elements.eventLog.lastElementChild.remove();
+    }
 }
 
 function playTone(frequency, duration = 0.08) {
@@ -250,6 +262,7 @@ function startMission() {
     state.totalSamples = 0;
     state.pressureHistory = [];
     state.emergencyTime = 0;
+    elements.eventLog.replaceChildren();
 
     setHeat(0);
     setValve(false);

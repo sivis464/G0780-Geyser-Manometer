@@ -229,6 +229,9 @@ h2 { font-size: 20px; }
 .pressure-trend span { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; }
 .pressure-trend .trend-safe { background: var(--green); }
 .pressure-trend .trend-unsafe { background: var(--blue); }
+.event-panel { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.event-panel h2 { color: var(--muted); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.event-panel ol { display: grid; gap: 5px; margin: 8px 0 0; padding-left: 18px; color: #c4d2de; font-size: 10px; }
 .progress-track { height: 6px; margin: 12px 0 10px; }
 .progress-fill { width: 0; background: var(--cyan); }
 .mission-meta strong { color: var(--cyan); font-size: 12px; }
