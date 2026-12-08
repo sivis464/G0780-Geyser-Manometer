@@ -26,6 +26,8 @@ const elements = {
     pressureValue: document.querySelector("#pressureValue"),
     pressureFill: document.querySelector("#pressureFill"),
     pressureGauge: document.querySelector(".horizontal-gauge"),
+    emergencyMeter: document.querySelector("#emergencyMeter"),
+    emergencyFill: document.querySelector("#emergencyFill"),
     temperatureValue: document.querySelector("#temperatureValue"),
     temperatureFill: document.querySelector("#temperatureFill"),
     levelValue: document.querySelector("#levelValue"),
@@ -123,6 +125,9 @@ function updateInterface() {
     elements.pressureFill.style.width = `${pressurePercent}%`;
     elements.pressureGauge.setAttribute("aria-valuenow", state.pressure.toFixed(2));
     elements.pressureGauge.setAttribute("aria-valuetext", `${state.pressure.toFixed(2)} bar`);
+    elements.emergencyMeter.hidden = state.pressure < 3.75;
+    elements.emergencyMeter.setAttribute("aria-valuenow", state.emergencyTime.toFixed(1));
+    elements.emergencyFill.style.width = `${Math.min(100, (state.emergencyTime / 3) * 100)}%`;
     elements.temperatureValue.textContent = `${Math.round(state.temperature)}°C`;
     elements.temperatureFill.style.width = `${Math.max(0, Math.min(100, ((state.temperature - 20) / 70) * 100))}%`;
     elements.levelValue.textContent = `${Math.round(state.waterLevel)}%`;
