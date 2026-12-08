@@ -1,1 +1,270 @@
+"use strict";
 
+const state = {
+    running: false,
+    valveOpen: false,
+    heat: 0,
+    temperature: 35,
+    pressure: 1,
+    waterLevel: 100,
+    remaining: 60,
+    elapsed: 0,
+    safeSamples: 0,
+    totalSamples: 0,
+    emergencyTime: 0,
+    soundEnabled: true,
+    audioContext: null,
+};
+
+const elements = {
+    timer: document.querySelector("#timer"),
+    phaseLabel: document.querySelector("#phaseLabel"),
+    statusBadge: document.querySelector("#statusBadge"),
+    pressureValue: document.querySelector("#pressureValue"),
+    pressureFill: document.querySelector("#pressureFill"),
+    pressureGauge: document.querySelector(".horizontal-gauge"),
+    temperatureValue: document.querySelector("#temperatureValue"),
+    temperatureFill: document.querySelector("#temperatureFill"),
+    levelValue: document.querySelector("#levelValue"),
+    levelFill: document.querySelector("#levelFill"),
+    missionProgress: document.querySelector("#missionProgress"),
+    stabilityValue: document.querySelector("#stabilityValue"),
+    heater: document.querySelector("#heater"),
+    heaterValue: document.querySelector("#heaterValue"),
+    heatPercent: document.querySelector("#heatPercent"),
+    heatRange: document.querySelector("#heatRange"),
+    heatUp: document.querySelector("#heatUp"),
+    heatDown: document.querySelector("#heatDown"),
+    valveControl: document.querySelector("#valveControl"),
+    valveValue: document.querySelector("#valveValue"),
+    warningLight: document.querySelector("#warningLight"),
+    needle: document.querySelector("#needle"),
+    waterLevel: document.querySelector("#waterLevel"),
+    startButton: document.querySelector("#startButton"),
+    startText: document.querySelector("#startText"),
+    startIcon: document.querySelector("#startIcon"),
+    soundToggle: document.querySelector("#soundToggle"),
+    resultModal: document.querySelector("#resultModal"),
+    resultIcon: document.querySelector("#resultIcon"),
+    resultTitle: document.querySelector("#resultTitle"),
+    resultMessage: document.querySelector("#resultMessage"),
+    finalStability: document.querySelector("#finalStability"),
+    finalScore: document.querySelector("#finalScore"),
+    restartButton: document.querySelector("#restartButton"),
+};
+
+function formatTime(seconds) {
+    const safeSeconds = Math.max(0, Math.ceil(seconds));
+    const minutes = Math.floor(safeSeconds / 60);
+    const remainder = safeSeconds % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+}
+
+function getStability() {
+    return state.totalSamples === 0 ? 0 : Math.round((state.safeSamples / state.totalSamples) * 100);
+}
+
+function setStatus(status, label) {
+    elements.statusBadge.className = `status-badge ${status}`;
+    elements.statusBadge.textContent = label;
+}
+
+function playTone(frequency, duration = 0.08) {
+    if (!state.soundEnabled) return;
+
+    try {
+        state.audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = state.audioContext.createOscillator();
+        const gain = state.audioContext.createGain();
+        oscillator.frequency.value = frequency;
+        oscillator.type = "sine";
+        gain.gain.setValueAtTime(0.025, state.audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioContext.currentTime + duration);
+        oscillator.connect(gain).connect(state.audioContext.destination);
+        oscillator.start();
+        oscillator.stop(state.audioContext.currentTime + duration);
+    } catch {
+        state.soundEnabled = false;
+    }
+}
+
+function setHeat(value) {
+    state.heat = Math.max(0, Math.min(100, Number(value)));
+    elements.heatRange.value = String(state.heat);
+    elements.heatPercent.textContent = `${state.heat}%`;
+    elements.heaterValue.textContent = `${state.heat}%`;
+    elements.heatRange.style.background =
+        `linear-gradient(90deg, var(--orange) ${state.heat}%, #33485a ${state.heat}%)`;
+    elements.heater.classList.toggle("active", state.heat > 0);
+}
+
+function setValve(open) {
+    state.valveOpen = open;
+    elements.valveControl.classList.toggle("open", open);
+    elements.valveControl.setAttribute("aria-pressed", String(open));
+    elements.valveValue.textContent = open ? "OPEN" : "CLOSED";
+    elements.valveValue.style.color = open ? "var(--cyan)" : "var(--muted)";
+}
+
+function updateInterface() {
+    const pressurePercent = Math.max(0, Math.min(100, (state.pressure / 4) * 100));
+    const safeStability = getStability();
+
+    elements.timer.textContent = formatTime(state.remaining);
+    elements.pressureValue.textContent = `${state.pressure.toFixed(2)} bar`;
+    elements.pressureFill.style.width = `${pressurePercent}%`;
+    elements.pressureGauge.setAttribute("aria-valuenow", state.pressure.toFixed(2));
+    elements.temperatureValue.textContent = `${Math.round(state.temperature)}°C`;
+    elements.temperatureFill.style.width = `${Math.max(0, Math.min(100, ((state.temperature - 20) / 70) * 100))}%`;
+    elements.levelValue.textContent = `${Math.round(state.waterLevel)}%`;
+    elements.levelFill.style.width = `${state.waterLevel}%`;
+    elements.needle.style.transform = `rotate(${-135 + pressurePercent * 2.7}deg)`;
+    elements.waterLevel.style.height = `${state.waterLevel}%`;
+    elements.waterLevel.style.background =
+        state.temperature > 72
+            ? "linear-gradient(180deg, #ffae5c, #c85c4c)"
+            : "linear-gradient(180deg, rgba(69,217,206,.9), rgba(47,132,178,.95))";
+    elements.stabilityValue.textContent = `${safeStability}%`;
+    elements.missionProgress.style.width = `${Math.max(0, Math.min(100, ((60 - state.remaining) / 60) * 100))}%`;
+
+    const pressureSafe = state.pressure >= 1.8 && state.pressure <= 2.6;
+    if (state.running && pressureSafe) {
+        setStatus("status-safe", "Stable");
+        elements.warningLight.className = "warning-light safe";
+    } else if (state.running) {
+        setStatus("status-danger", state.pressure > 2.6 ? "High Pressure" : "Low Pressure");
+        elements.warningLight.className = "warning-light danger";
+    } else {
+        setStatus("status-ready", "Standby");
+        elements.warningLight.className = "warning-light";
+    }
+
+    if (state.pressure > 2.75) {
+        elements.pressureFill.style.background = "linear-gradient(90deg, var(--orange), var(--red))";
+    } else if (pressureSafe) {
+        elements.pressureFill.style.background = "linear-gradient(90deg, var(--green), var(--cyan))";
+    } else {
+        elements.pressureFill.style.background = "linear-gradient(90deg, var(--blue), var(--cyan))";
+    }
+}
+
+function step(dt) {
+    if (!state.running) return;
+
+    state.elapsed += dt;
+    state.remaining = Math.max(0, 60 - state.elapsed);
+    state.waterLevel = Math.max(20, state.waterLevel - dt * 0.08);
+
+    const heating = (state.heat / 100) * 0.72 * dt;
+    const cooling = (0.08 + (state.valveOpen ? 0.22 : 0)) * dt;
+    state.temperature = Math.max(20, Math.min(95, state.temperature + heating - cooling));
+
+    const demandPulse = Math.sin(state.elapsed * 0.28) * 0.12;
+    const supplyEffect = (100 - state.waterLevel) * 0.002;
+    const thermalPressure = 1 + (state.temperature - 35) * 0.055;
+    const valveRelease = state.valveOpen ? 0.62 : 0;
+    const targetPressure = thermalPressure - valveRelease + demandPulse - supplyEffect;
+
+    state.pressure += (targetPressure - state.pressure) * 0.18 * dt;
+    state.pressure = Math.max(0, Math.min(4.2, state.pressure));
+
+    state.totalSamples += 1;
+    if (state.pressure >= 1.8 && state.pressure <= 2.6) {
+        state.safeSamples += 1;
+    }
+
+    if (state.pressure >= 3.75) {
+        state.emergencyTime += dt;
+    } else {
+        state.emergencyTime = Math.max(0, state.emergencyTime - dt * 0.5);
+    }
+
+    updateInterface();
+
+    if (state.emergencyTime >= 3) {
+        finishMission(false, "Emergency shutdown triggered by excessive pressure.");
+    } else if (state.remaining <= 0) {
+        const stability = getStability();
+        finishMission(stability >= 65,
+            stability >= 65
+                ? "Excellent control. The geyser remained safe through the full training cycle."
+                : "The system survived, but pressure stability was below the 65% requirement.");
+    }
+}
+
+function startMission() {
+    state.running = true;
+    state.valveOpen = false;
+    state.heat = 0;
+    state.temperature = 35;
+    state.pressure = 1;
+    state.waterLevel = 100;
+    state.remaining = 60;
+    state.elapsed = 0;
+    state.safeSamples = 0;
+    state.totalSamples = 0;
+    state.emergencyTime = 0;
+
+    setHeat(0);
+    setValve(false);
+    elements.phaseLabel.textContent = "IN PROGRESS";
+    elements.startButton.classList.add("running");
+    elements.startText.textContent = "Mission Running";
+    elements.startIcon.textContent = "●";
+    elements.startButton.disabled = true;
+    elements.resultModal.hidden = true;
+    updateInterface();
+    playTone(520, 0.12);
+}
+
+function finishMission(success, message) {
+    if (!state.running) return;
+    state.running = false;
+    elements.phaseLabel.textContent = success ? "COMPLETE" : "SHUTDOWN";
+    elements.startButton.classList.remove("running");
+    elements.startButton.disabled = false;
+    elements.startText.textContent = "Start Mission";
+    elements.startIcon.textContent = "▶";
+
+    const stability = getStability();
+    const score = Math.round(stability * 10 + (success ? 350 : 0));
+    elements.resultIcon.textContent = success ? "✓" : "!";
+    elements.resultIcon.classList.toggle("fail", !success);
+    elements.resultTitle.textContent = success ? "System Stable" : "Mission Failed";
+    elements.resultMessage.textContent = message;
+    elements.finalStability.textContent = `${stability}%`;
+    elements.finalScore.textContent = String(score).padStart(3, "0");
+    elements.resultModal.hidden = false;
+    setStatus(success ? "status-safe" : "status-danger", success ? "Complete" : "Shutdown");
+    playTone(success ? 660 : 180, success ? 0.24 : 0.35);
+}
+
+elements.heatRange.addEventListener("input", (event) => setHeat(event.target.value));
+elements.heatUp.addEventListener("click", () => setHeat(state.heat + 10));
+elements.heatDown.addEventListener("click", () => setHeat(state.heat - 10));
+elements.valveControl.addEventListener("click", () => {
+    setValve(!state.valveOpen);
+    if (state.running) playTone(state.valveOpen ? 390 : 260);
+});
+elements.startButton.addEventListener("click", startMission);
+elements.restartButton.addEventListener("click", startMission);
+elements.soundToggle.addEventListener("click", () => {
+    state.soundEnabled = !state.soundEnabled;
+    elements.soundToggle.style.color = state.soundEnabled ? "var(--cyan)" : "var(--muted)";
+    elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.repeat) return;
+    if (event.key === "ArrowUp") setHeat(state.heat + 10);
+    if (event.key === "ArrowDown") setHeat(state.heat - 10);
+    if (event.key === " " || event.key.toLowerCase() === "v") {
+        event.preventDefault();
+        setValve(!state.valveOpen);
+    }
+});
+
+setHeat(0);
+setValve(false);
+updateInterface();
+window.setInterval(() => step(0.25), 250);
