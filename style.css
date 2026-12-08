@@ -533,7 +533,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .result-icon.fail { color: #fff; background: var(--red); }
 .result-stats {
-    display: grid; grid-template-columns: 1fr 1fr;
+    display: grid; grid-template-columns: repeat(3, 1fr);
     margin: 18px 0;
     border: 1px solid var(--line);
     border-radius: 10px;

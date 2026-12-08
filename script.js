@@ -54,6 +54,7 @@ const elements = {
     resultMessage: document.querySelector("#resultMessage"),
     finalStability: document.querySelector("#finalStability"),
     finalScore: document.querySelector("#finalScore"),
+    finalProfile: document.querySelector("#finalProfile"),
     restartButton: document.querySelector("#restartButton"),
 };
 
@@ -244,13 +245,15 @@ function finishMission(success, message) {
     elements.startIcon.textContent = "▶";
 
     const stability = getStability();
-    const score = Math.round(stability * 10 + (success ? 350 : 0));
+    const profileMultiplier = { training: 0.8, standard: 1, surge: 1.25 }[state.difficulty];
+    const score = Math.round((stability * 10 + (success ? 350 : 0)) * profileMultiplier);
     elements.resultIcon.textContent = success ? "✓" : "!";
     elements.resultIcon.classList.toggle("fail", !success);
     elements.resultTitle.textContent = success ? "System Stable" : "Mission Failed";
     elements.resultMessage.textContent = message;
     elements.finalStability.textContent = `${stability}%`;
     elements.finalScore.textContent = String(score).padStart(3, "0");
+    elements.finalProfile.textContent = state.difficulty[0].toUpperCase() + state.difficulty.slice(1);
     elements.resultModal.hidden = false;
     setStatus(success ? "status-safe" : "status-danger", success ? "Complete" : "Shutdown");
     playTone(success ? 660 : 180, success ? 0.24 : 0.35);
