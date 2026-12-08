@@ -329,6 +329,7 @@ h2 { font-size: 20px; }
 .bubbles i:nth-child(2) { left: 44px; bottom: 2px; animation-delay: 0.7s; }
 .bubbles i:nth-child(3) { left: 30px; bottom: 8px; animation-delay: 1.3s; }
 .bubbles i:nth-child(4) { left: 52px; bottom: 0; animation-delay: 1.8s; }
+.machine-stage.paused .bubbles i { animation-play-state: paused; }
 @keyframes bubble {
     to { transform: translateY(-75px); opacity: 0; }
 }

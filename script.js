@@ -40,6 +40,7 @@ const elements = {
     stabilityValue: document.querySelector("#stabilityValue"),
     bestScoreValue: document.querySelector("#bestScoreValue"),
     heater: document.querySelector("#heater"),
+    machineStage: document.querySelector(".machine-stage"),
     heaterValue: document.querySelector("#heaterValue"),
     heatPercent: document.querySelector("#heatPercent"),
     heatRange: document.querySelector("#heatRange"),
@@ -252,6 +253,7 @@ function step(dt) {
 function startMission() {
     state.running = true;
     state.paused = false;
+    elements.machineStage.classList.remove("paused");
     state.valveOpen = false;
     state.heat = 0;
     state.temperature = 35;
@@ -315,6 +317,7 @@ function finishMission(success, message) {
 function togglePause() {
     if (!state.running) return;
     state.paused = !state.paused;
+    elements.machineStage.classList.toggle("paused", state.paused);
     elements.pauseButton.textContent = state.paused ? "Resume" : "Pause";
     elements.phaseLabel.textContent = state.paused ? "PAUSED" : "IN PROGRESS";
     updateInterface();
